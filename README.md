@@ -88,4 +88,3 @@ src/
 
 Using AI tools is allowed and expected — see the brief for the (light) disclosure policy. The follow-up
 interview is built around your own code, so make sure you understand what you submit.
-# cr-review-angular
