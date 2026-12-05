@@ -16,6 +16,7 @@ import { idle, loading, ViewState } from '../../common/view-state';
 	imports: [CommonModule],
 	templateUrl: './cr-list.component.html',
 })
+	
 export class CrListComponent implements OnInit {
 	@Output() select = new EventEmitter<string>();
 
