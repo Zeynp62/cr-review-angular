@@ -17,7 +17,8 @@
 	</div>
 
 	<p *ngIf="state.status === 'empty'" class="cr-list__empty">No change requests to show.</p>
-
+	<p *ngIf="visibleRows.length === 0">No Cr matches for this filter.</p>
+	
 	<table *ngIf="state.status === 'loaded'" class="cr-list__table">
 		<thead>
 			<tr>
@@ -31,7 +32,9 @@
 			<tr *ngFor="let cr of visibleRows" class="cr-list__row" (click)="select.emit(cr.id)">
 				<td>{{ cr.id }}</td>
 				<td>{{ cr.title }}</td>
-				<td><span class="cr-status" [attr.data-status]="cr.status">{{ cr.status }}</span></td>
+				<td>
+					<span class="cr-status" [attr.data-status]="cr.status">{{ cr.status }}</span>
+				</td>
 				<td>{{ cr.delta }}</td>
 			</tr>
 		</tbody>
