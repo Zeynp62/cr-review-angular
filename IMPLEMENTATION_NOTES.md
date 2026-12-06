@@ -3,7 +3,37 @@
 ## 1. What I changed
 <!-- Grouped by task: bugs fixed and features implemented (component + template). -->
 
--
+**Task 1 :**
+- `diff.util.ts:` in this file a line was `"changed"` only when its unit price was changed, so quantity change showed as `"unchanged"`. The solution now look for changes in `"unitPrice"`, `"quantity"` and `"description"`.
+- cr-detail.component.ts: `"canApprove"` only checked the CR status. It now checks the approve  policy (`"canApprovePolicy"`), so that users with read-only permission can't approve.
+
+**Task 2 (cr-list.component) :**
+- Implemented the status filter in `visibleRows` (`"ALL"` will return every row) else the rows will be filtered based on the `"status"` that the user choose.
+
+
+**Task 3 (cr-detail.component) :**
+- Timeline: `timeline` returns a sorted *copy* of `audit`, oldest first, so the API data is never mutated.
+
+- Permission: `canApprove` / `canReject` need *both* status `PENDING_APPROVAL` *and* an approve policy to be enabled for the user. 
+
+- Actions: `approve()` and `reject()` can call the API, replace the view state with the updated CR on sucess, and show an `actionError` on failure without changing the CR. 
+
+- Reject validation: `rejectControl` uses `Validators.required` plus `Validators.pattern(/\S/)`, so an empty or whitespace-only reason keeps Reject disabled.
+
+- Duplicate-action guard: `submitting` is set *before* the `await`, and each action returns early if `submitting` is already true. 
+
+**Task 4 :**
+- A read-only user sees all the data, a " read only access" message, a disabled Approve button and no reject form.
+
+- States have visible message to show the user. 
+
+**Task 5 :**
+
+- Added multiple tests to spec files to check different use cases.
+
+
+**For Demo :**
+- Added "Fail next call" checkbox to the app header( it sets `CrApiService.failNext`) so the error state can be shown in the video. 
 
 ## 2. Component & state model
 <!-- The screens, the view-state each component exposes, and how data flows from the mock API into the
