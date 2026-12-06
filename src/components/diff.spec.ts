@@ -22,9 +22,9 @@ describe('computeDiff', () => {
 		expect(rows.find((r) => r.sku === 'SKU-A')?.kind).toBe('changed');
 	});
 
-		it('marks a price-only change as changed and leaves identical line unchanged', () => {
-	
-			const rows = computeDiff(base, [{ ...base[0], unitPrice: 550 }, base[1]]);
-			expect(rows.find((r)=> r.sku === 'SKU-A')?.kind).toBe('changed');expect(rows.find((r)=> r.sku === 'SKU-B')?.kind).toBe('unchanged');
-})
+	it('marks a price-only change as changed and leaves identical line unchanged', () => {
+		const rows = computeDiff(base, [{ ...base[0], unitPrice: 550 }, base[1]]);
+		expect(rows.find((r) => r.sku === 'SKU-A')?.kind).toBe('changed');
+		expect(rows.find((r) => r.sku === 'SKU-B')?.kind).toBe('unchanged');
+	});
 });

@@ -25,35 +25,34 @@ describe('CrListComponent', () => {
 		expect(fixture.nativeElement.querySelectorAll('.cr-list__row').length).toBe(3); // org-alpha: CR-1, CR-2, CR-3
 	});
 
-it('shows loading, then an error with Retry, and loads the rows after Retry', async () => {
-  TestBed.configureTestingModule({
-    imports: [CrListComponent],
-    providers:[{provide:SessionService, useValue:{user:users.approver}}],
-  })
+	it('shows loading, then an error with Retry, and loads the rows after Retry', async () => {
+		TestBed.configureTestingModule({
+			imports: [CrListComponent],
+			providers: [{ provide: SessionService, useValue: { user: users.approver } }],
+		});
 
-	await TestBed.compileComponents();
-	TestBed.inject(CrApiService).failNext = true;
-	const fixture = TestBed.createComponent(CrListComponent);
-	const el: HTMLElement = fixture.nativeElement;
+		await TestBed.compileComponents();
+		TestBed.inject(CrApiService).failNext = true;
+		const fixture = TestBed.createComponent(CrListComponent);
+		const el: HTMLElement = fixture.nativeElement;
 
+		fixture.detectChanges();
+		expect(el.querySelector('.cr-list__loading')).not.toBeNull();
 
-	fixture.detectChanges();
-	expect(el.querySelector('.cr-list__loading')).not.toBeNull();
+		await flush();
+		fixture.detectChanges();
 
-	await flush();
-	fixture.detectChanges();
+		const error = el.querySelector('.cr-list__error') as HTMLElement;
+		expect(error.textContent).toContain('Network error');
+		expect(el.querySelector('.cr-list__table')).toBeNull();
 
-	const error = el.querySelector('.cr-list__error') as HTMLElement;
-	expect(error.textContent).toContain('Network error');
-	expect(el.querySelector('.cr-list__table')).toBeNull();
+		(error.querySelector('button') as HTMLButtonElement).click();
+		await flush();
+		fixture.detectChanges();
 
-	(error.querySelector('button') as HTMLButtonElement).click();
-	await flush();
-	fixture.detectChanges();
-
-	expect(el.querySelector('.cr_list_error')).toBeNull();
-	expect(el.querySelectorAll('.cr-list__row').length).toBe(3);
-})
+		expect(el.querySelector('.cr_list_error')).toBeNull();
+		expect(el.querySelectorAll('.cr-list__row').length).toBe(3);
+	});
 
 	it('shows the empty state when the org has no change requests', async () => {
 		const fixture = await render({ id: 'x', orgCode: 'org-empty', policies: ['cr_r_o'] });
@@ -70,16 +69,13 @@ it('shows loading, then an error with Retry, and loads the rows after Retry', as
 		select.dispatchEvent(new Event('change'));
 		fixture.detectChanges();
 
-
 		const rows = el.querySelectorAll('.cr-list__row');
 		expect(rows.length).toBe(1);
-		expect(rows[0].textContent).toContain('CR-3')
-
+		expect(rows[0].textContent).toContain('CR-3');
 
 		select.value = 'ALL';
 		select.dispatchEvent(new Event('change'));
 		fixture.detectChanges();
 		expect(el.querySelectorAll('.cr-list__row').length).toBe(3);
-	})
-
+	});
 });

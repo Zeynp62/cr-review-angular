@@ -17,15 +17,23 @@ import { formatMoney } from '../../common/money.util';
 	imports: [CommonModule],
 	templateUrl: './cr-list.component.html',
 })
-	
 export class CrListComponent implements OnInit {
 	@Output() select = new EventEmitter<string>();
 
 	state: ViewState<CrSummary[]> = idle();
 	statusFilter: CrStatus | 'ALL' = 'ALL';
-	readonly statuses: (CrStatus | 'ALL')[] = ['ALL', 'DRAFT', 'SUBMITTED', 'PENDING_APPROVAL', 'APPROVED', 'APPLIED', 'REJECTED', 'CANCELLED'];
+	readonly statuses: (CrStatus | 'ALL')[] = [
+		'ALL',
+		'DRAFT',
+		'SUBMITTED',
+		'PENDING_APPROVAL',
+		'APPROVED',
+		'APPLIED',
+		'REJECTED',
+		'CANCELLED',
+	];
 
-	constructor(private readonly api: CrApiService, private readonly session: SessionService) { }
+	constructor(private readonly api: CrApiService, private readonly session: SessionService) {}
 
 	ngOnInit(): void {
 		void this.load();
@@ -41,7 +49,7 @@ export class CrListComponent implements OnInit {
 		}
 	}
 	formatDelta(cr: CrSummary): string {
-		return formatMoney(cr.delta,cr.currency);
+		return formatMoney(cr.delta, cr.currency);
 	}
 	onFilterChange(value: string): void {
 		this.statusFilter = value as CrStatus | 'ALL';
@@ -51,8 +59,8 @@ export class CrListComponent implements OnInit {
 	get visibleRows(): CrSummary[] {
 		const rows = this.state.data ?? [];
 		if (this.statusFilter === 'ALL') {
-			return rows
+			return rows;
 		}
-			return rows.filter((row) => (row.status === this.statusFilter));
+		return rows.filter((row) => row.status === this.statusFilter);
 	}
 }

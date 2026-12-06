@@ -1,6 +1,6 @@
 import { Component, Input, OnInit, OnChanges, SimpleChanges } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormControl, ReactiveFormsModule,Validators } from '@angular/forms';
+import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { CrApiService } from '../../api/cr-api.service';
 import { SessionService } from '../../session/session.service';
 import { CrDetail, TimelineEntry } from '../../models/cr.models';
@@ -29,14 +29,14 @@ export class CrDetailComponent implements OnInit, OnChanges {
 	rejectControl = new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.pattern(/\S/)] });
 
 	constructor(private readonly api: CrApiService, private readonly session: SessionService) {}
-	private initialized = false
+	private initialized = false;
 	ngOnInit(): void {
-		this.initialized=true
+		this.initialized = true;
 		void this.load();
 	}
 	ngOnChanges(changes: SimpleChanges): void {
 		if (changes['id'] && this.initialized) {
-			void this.load()
+			void this.load();
 		}
 	}
 	async load(): Promise<void> {
@@ -61,7 +61,7 @@ export class CrDetailComponent implements OnInit, OnChanges {
 	/** Approval timeline, oldest-first. */
 	get timeline(): TimelineEntry[] {
 		// TODO: return the audit entries ordered chronologically (oldest first).
-		return [...this.detail?.audit ?? []].sort((a,b)=>(Date.parse(a.at) - Date.parse(b.at)));
+		return [...(this.detail?.audit ?? [])].sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
 	}
 
 	/** Whether the current user may approve the loaded CR. */
@@ -78,21 +78,22 @@ export class CrDetailComponent implements OnInit, OnChanges {
 	fmt(amount: number): string {
 		return this.detail ? formatMoney(amount, this.detail.currency) : String(amount);
 	}
-	get isReadOnly(): boolean{
-		return !canApprovePolicy(this.session.user)
+	get isReadOnly(): boolean {
+		return !canApprovePolicy(this.session.user);
 	}
 	async approve(): Promise<void> {
 		// TODO: perform the approve action through the API and reflect the outcome in the view.
-		if (!this.canApprove || this.submitting || !this.detail) { return } 
-		this.submitting = true
-		this.actionError=undefined
+		if (!this.canApprove || this.submitting || !this.detail) {
+			return;
+		}
+		this.submitting = true;
+		this.actionError = undefined;
 		try {
-			const updated = await this.api.approve(this.session.user, this.detail.id, new Date().toISOString())
-			this.state = { status: 'loaded', data: updated }
+			const updated = await this.api.approve(this.session.user, this.detail.id, new Date().toISOString());
+			this.state = { status: 'loaded', data: updated };
 			this.submitting = false;
-
 		} catch (error) {
-			this.actionError = `Couldn't approve : ${(error as Error).message}`
+			this.actionError = `Couldn't approve : ${(error as Error).message}`;
 			this.submitting = false;
 		}
 	}
@@ -100,19 +101,17 @@ export class CrDetailComponent implements OnInit, OnChanges {
 	async reject(): Promise<void> {
 		// TODO: require a valid rejectControl, then perform the reject action through the API and
 		if (!this.canReject || this.submitting || !this.detail || this.rejectControl.invalid) {
-			return
+			return;
 		}
-		this.submitting = true
-		this.actionError=undefined
+		this.submitting = true;
+		this.actionError = undefined;
 		try {
-			const updated = await this.api.reject(this.session.user, this.detail.id, new Date().toISOString(),this.rejectControl.value )
-			this.state = { status: 'loaded', data: updated }
+			const updated = await this.api.reject(this.session.user, this.detail.id, new Date().toISOString(), this.rejectControl.value);
+			this.state = { status: 'loaded', data: updated };
 			this.submitting = false;
-
 		} catch (error) {
-			this.actionError = `Couldn't reject : ${(error as Error).message}`
+			this.actionError = `Couldn't reject : ${(error as Error).message}`;
 			this.submitting = false;
-
 		}
 		//       reflect the outcome in the view.
 		// throw new Error('reject() not implemented');
