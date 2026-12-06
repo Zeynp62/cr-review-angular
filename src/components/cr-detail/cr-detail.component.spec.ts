@@ -31,4 +31,28 @@ describe('CrDetailComponent', () => {
 		const approveBtn: HTMLButtonElement = fixture.nativeElement.querySelector('.cr-actions__approve');
 		expect(approveBtn.disabled).toBe(true);
 	});
+
+	it('shows the timeline oldest first', async () => {
+		const fixture = await render(users.approver, 'CR-1');
+
+		const actions = Array.from(
+			fixture.nativeElement.querySelectorAll('.cr-timeline__action') as NodeListOf<HTMLElement>,).map((span) => span.textContent?.trim());
+		
+		expect(actions).toEqual(['CREATE', 'SUBMIT', 'SEND_FOR_APPROVAL']);
+	})
+
+	it('shows formatted totals, the delta, and a labelled diff row per SKU', async () => {
+		const fixture = await render(users.approver, 'CR-1');
+		const el: HTMLElement = fixture.nativeElement;
+
+		expect(el.querySelector('.cr-detail__totals')?.textContent).toContain('USD 8,000.00');
+		expect(el.querySelector('.cr-detail__delta')?.textContent).toContain('USD 500.00');
+
+		const rows = el.querySelectorAll('.cr-diff__row') as NodeListOf<HTMLElement>;
+		expect(rows.length).toBe(2);
+		expect(rows[0].textContent).toContain('SKU-A');
+		expect(rows[0].dataset['kind']).toBe('changed');
+		expect(rows[1].textContent).toContain('SKU-B');
+		expect(rows[1].dataset['kind']).toBe('unchanged');
+	})
 });
