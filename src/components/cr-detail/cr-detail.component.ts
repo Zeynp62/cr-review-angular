@@ -78,7 +78,9 @@ export class CrDetailComponent implements OnInit, OnChanges {
 	fmt(amount: number): string {
 		return this.detail ? formatMoney(amount, this.detail.currency) : String(amount);
 	}
-
+	get isReadOnly(): boolean{
+		return !canApprovePolicy(this.session.user)
+	}
 	async approve(): Promise<void> {
 		// TODO: perform the approve action through the API and reflect the outcome in the view.
 		if (!this.canApprove || this.submitting || !this.detail) { return } 

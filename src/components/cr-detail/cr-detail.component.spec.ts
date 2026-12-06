@@ -55,4 +55,29 @@ describe('CrDetailComponent', () => {
 		expect(rows[1].textContent).toContain('SKU-B');
 		expect(rows[1].dataset['kind']).toBe('unchanged');
 	})
+
+	it('lets an approver act on a pending CR', async () => {
+		const fixture = await render(users.approver, 'CR-1');
+		const el: HTMLElement = fixture.nativeElement;
+
+		expect((el.querySelector('.cr-actions__approve') as HTMLButtonElement).disabled).toBe(false);
+		expect(el.querySelector('.cr-actions__reject')).not.toBeNull();
+		expect(el.querySelector('.cr-actions__readonly')).toBeNull();
+	})
+
+	it('blocks an approver on a CR that is not pending (status gate)', async () => {
+		const fixture = await render(users.approver, 'CR-2');
+		const el: HTMLElement = fixture.nativeElement;
+
+		expect((el.querySelector('.cr-actions__approve') as HTMLButtonElement).disabled).toBe(true);
+		expect(el.querySelector('.cr-actions__reject')).toBeNull();
+	})
+
+	it('gives a read-only viewer no reject form and a read-only message (policy gate)', async () => {
+		const fixture = await render(users.viewer, 'CR-1');
+		const el: HTMLElement = fixture.nativeElement;
+
+		expect(el.querySelector('.cr-actions__reject')).toBeNull();
+		expect(el.querySelector('.cr-actions__readonly')).not.toBeNull();
+	})
 });

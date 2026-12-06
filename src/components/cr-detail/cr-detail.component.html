@@ -55,7 +55,7 @@
 		<!-- Actions -->
 		<section class="cr-actions">
 			<p *ngIf="actionError" class="cr-actions__error" role="alert">{{ actionError }}</p>
-
+			<p *ngIf="isReadOnly" class="cr-actions__readonly">You have read only access. You can't approve or reject</p>
 			<button type="button" class="cr-actions__approve" [disabled]="!canApprove || submitting" (click)="approve()">Approve</button>
 
 			<div class="cr-actions__reject" *ngIf="canReject">
