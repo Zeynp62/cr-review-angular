@@ -6,6 +6,10 @@
 			<option *ngFor="let key of userKeys" [value]="key" [selected]="session.user.id === users[key]?.id">{{ key }}</option>
 		</select>
 	</label>
+<label>
+	<input type="checkbox" [checked]="api.failNext" (change)="api.failNext = $any($event.target).checked" />
+	Fail next call
+</label>
 </header>
 
 <main class="app-layout" *ngIf="show">
