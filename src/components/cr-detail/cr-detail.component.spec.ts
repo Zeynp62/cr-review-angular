@@ -80,4 +80,22 @@ describe('CrDetailComponent', () => {
 		expect(el.querySelector('.cr-actions__reject')).toBeNull();
 		expect(el.querySelector('.cr-actions__readonly')).not.toBeNull();
 	})
+
+	it('approves a pending CR and shows the new status', async () => {
+		
+		const fixture = await render(users.approver, 'CR-1');
+		const el: HTMLElement = fixture.nativeElement;
+
+		(el.querySelector('.cr-actions__approve') as HTMLButtonElement).click();
+		await flush();
+		fixture.detectChanges();
+
+		expect(el.querySelector('.cr-detail__header .cr-status')?.textContent).toContain('APPROVED');
+		expect((el.querySelector('.cr-actions__approve') as HTMLButtonElement).disabled).toBe(true);
+
+		const actions = Array.from(el.querySelectorAll('.cr-timeline__action') as NodeListOf<HTMLElement>).map((s) =>
+		s.textContent?.trim())
+		expect(actions).toContain('APPROVE');
+		expect(el.querySelector('.cr-actions__error')).toBeNull();
+	})
 });
