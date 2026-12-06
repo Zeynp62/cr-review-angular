@@ -4,7 +4,6 @@ import { SessionService } from '../../session/session.service';
 import { users } from '../../api/fixtures';
 import { ReqUser } from '../../models/cr.models';
 import { CrApiService } from '../../api/cr-api.service';
-import exp from 'constants';
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
 async function render(user: ReqUser, id: string): Promise<ComponentFixture<CrDetailComponent>> {
@@ -129,5 +128,25 @@ describe('CrDetailComponent', () => {
 		await flush();
 		fixture.detectChanges();
 		expect(el.querySelector('.cr-detail__header .cr-status')?.textContent).toContain('APPROVED');
-})
+	})
+	
+	it('keeps Reject disabled until a non blank reason is typed',async()=> {
+		
+		const fixture = await render(users.approver, 'CR-1');
+		const el: HTMLElement = fixture.nativeElement;
+		const textarea = el.querySelector('.cr-actions__reason') as HTMLTextAreaElement;
+		const rejectBtn = () => el.querySelector('.cr-actions__reject-btn') as HTMLButtonElement;
+
+		expect(rejectBtn().disabled).toBe(true);
+
+		textarea.value = '     ';
+		textarea.dispatchEvent(new Event('input'));
+		fixture.detectChanges();
+		expect(rejectBtn().disabled).toBe(true);
+
+		textarea.value = 'Price is too high';
+		textarea.dispatchEvent(new Event('input'));
+		fixture.detectChanges();
+		expect(rejectBtn().disabled).toBe(false);
+	})
 });
