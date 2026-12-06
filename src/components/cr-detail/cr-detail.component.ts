@@ -76,7 +76,13 @@ export class CrDetailComponent implements OnInit {
 
 	async approve(): Promise<void> {
 		// TODO: perform the approve action through the API and reflect the outcome in the view.
-		throw new Error('approve() not implemented');
+		if (!this.canApprove || this.submitting || !this.detail) { return } 
+		try {
+			const updated = await this.api.approve(this.session.user, this.detail.id, new Date().toISOString())
+			this.state = {status:'loaded',data:updated}
+		} catch (error) {
+			this.actionError = `Couldn't approve : ${(error as Error).message}`
+		}
 	}
 
 	async reject(): Promise<void> {
