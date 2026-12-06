@@ -87,7 +87,7 @@ export class CrDetailComponent implements OnInit {
 
 	async reject(): Promise<void> {
 		// TODO: require a valid rejectControl, then perform the reject action through the API and
-		if (!this.canReject || this.submitting || this.rejectControl.invalid) {
+		if (!this.canReject || this.submitting || !this.detail || this.rejectControl.invalid) {
 			return
 		}
 		try {
