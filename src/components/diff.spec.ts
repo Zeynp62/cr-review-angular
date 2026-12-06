@@ -17,7 +17,6 @@ describe('computeDiff', () => {
 	});
 
 	it('detects a quantity-only change as changed', () => {
-		// SKU-A quantity 10 -> 11 (same unit price) is a real change.
 		const rows = computeDiff(base, [{ ...base[0], quantity: 11 }, base[1]]);
 		expect(rows.find((r) => r.sku === 'SKU-A')?.kind).toBe('changed');
 	});

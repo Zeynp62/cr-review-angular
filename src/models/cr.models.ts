@@ -5,7 +5,7 @@ export type CrStatus = 'DRAFT' | 'SUBMITTED' | 'PENDING_APPROVAL' | 'APPROVED' |
 export interface ReqUser {
 	id: string;
 	orgCode: string;
-	policies: string[]; // e.g. ['cr_r_o', 'cr_a_o'] — see README for the convention
+	policies: string[]; 
 }
 
 export interface LineItem {

@@ -13,16 +13,16 @@ async function render(user: ReqUser): Promise<ComponentFixture<CrListComponent>>
 	});
 	await TestBed.compileComponents();
 	const fixture = TestBed.createComponent(CrListComponent);
-	fixture.detectChanges(); // ngOnInit -> load()
-	await flush(); // let the mock API resolve
-	fixture.detectChanges(); // render the loaded/empty state
+	fixture.detectChanges();
+	await flush(); 
+	fixture.detectChanges(); 
 	return fixture;
 }
 
 describe('CrListComponent', () => {
 	it('renders a row per change request in the user org', async () => {
 		const fixture = await render(users.approver);
-		expect(fixture.nativeElement.querySelectorAll('.cr-list__row').length).toBe(3); // org-alpha: CR-1, CR-2, CR-3
+		expect(fixture.nativeElement.querySelectorAll('.cr-list__row').length).toBe(3); 
 	});
 
 	it('shows loading, then an error with Retry, and loads the rows after Retry', async () => {

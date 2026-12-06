@@ -14,9 +14,9 @@ async function render(user: ReqUser, id: string): Promise<ComponentFixture<CrDet
 	await TestBed.compileComponents();
 	const fixture = TestBed.createComponent(CrDetailComponent);
 	fixture.componentInstance.id = id;
-	fixture.detectChanges(); // ngOnInit -> load()
-	await flush(); // let the mock API resolve
-	fixture.detectChanges(); // render the loaded state
+	fixture.detectChanges();
+	await flush(); 
+	fixture.detectChanges();
 	return fixture;
 }
 
@@ -27,7 +27,7 @@ describe('CrDetailComponent', () => {
 	});
 
 	it('disables Approve for a read-only viewer on a pending CR', async () => {
-		const fixture = await render(users.viewer, 'CR-1'); // viewer: cr_r_o only; CR-1 is PENDING_APPROVAL
+		const fixture = await render(users.viewer, 'CR-1'); 
 		const approveBtn: HTMLButtonElement = fixture.nativeElement.querySelector('.cr-actions__approve');
 		expect(approveBtn.disabled).toBe(true);
 	});
