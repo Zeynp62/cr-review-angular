@@ -4,6 +4,7 @@ import { CrApiService } from '../../api/cr-api.service';
 import { SessionService } from '../../session/session.service';
 import { CrStatus, CrSummary } from '../../models/cr.models';
 import { idle, loading, ViewState } from '../../common/view-state';
+import { formatMoney } from '../../common/money.util';
 
 /**
  * Change Request LIST page. Loads the caller's CRs and renders loading / loaded / empty / error
@@ -39,7 +40,9 @@ export class CrListComponent implements OnInit {
 			this.state = { status: 'error', data: null, error: (err as Error).message };
 		}
 	}
-
+	formatDelta(cr: CrSummary): string {
+		return formatMoney(cr.delta,cr.currency);
+	}
 	onFilterChange(value: string): void {
 		this.statusFilter = value as CrStatus | 'ALL';
 	}

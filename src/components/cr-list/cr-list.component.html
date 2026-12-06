@@ -35,7 +35,7 @@
 				<td>
 					<span class="cr-status" [attr.data-status]="cr.status">{{ cr.status }}</span>
 				</td>
-				<td>{{ cr.delta }}</td>
+				<td>{{ formatDelta(cr) }}</td>
 			</tr>
 		</tbody>
 	</table>
