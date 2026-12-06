@@ -3,7 +3,8 @@ import { CrDetailComponent } from './cr-detail.component';
 import { SessionService } from '../../session/session.service';
 import { users } from '../../api/fixtures';
 import { ReqUser } from '../../models/cr.models';
-
+import { CrApiService } from '../../api/cr-api.service';
+import exp from 'constants';
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
 async function render(user: ReqUser, id: string): Promise<ComponentFixture<CrDetailComponent>> {
@@ -98,4 +99,35 @@ describe('CrDetailComponent', () => {
 		expect(actions).toContain('APPROVE');
 		expect(el.querySelector('.cr-actions__error')).toBeNull();
 	})
+
+	it('shows the error, keeps the CR pending, and re-enables approve when approve fails', async () => {
+		const fixture = await render(users.approver, 'CR-1');
+		const el: HTMLElement = fixture.nativeElement;
+		TestBed.inject(CrApiService).failNext = true;
+
+		(el.querySelector('.cr-actions__approve') as HTMLButtonElement).click();
+		await flush();
+		fixture.detectChanges();
+
+		expect(el.querySelector('.cr-actions__error')?.textContent).toContain('Network error');
+		expect(el.querySelector('.cr-detail__header .cr-status')?.textContent).toContain('PENDING_APPROVAL');
+		expect(el.querySelectorAll('.cr-timeline__action').length).toBe(3);
+		expect((el.querySelector('.cr-actions__approve') as HTMLButtonElement).disabled).toBe(false);
+	})
+
+	it('sends only one approve requiest when approve is clicked twice quickly', async () => {
+		const fixture = await render(users.approver, 'CR-1');
+		const el: HTMLElement = fixture.nativeElement;
+		const spy = jest.spyOn(TestBed.inject(CrApiService), 'approve');
+
+		const btn = el.querySelector('.cr-actions__approve') as HTMLButtonElement;
+		btn.click();
+		btn.click();
+
+		expect(spy).toHaveBeenCalledTimes(1);
+
+		await flush();
+		fixture.detectChanges();
+		expect(el.querySelector('.cr-detail__header .cr-status')?.textContent).toContain('APPROVED');
+})
 });

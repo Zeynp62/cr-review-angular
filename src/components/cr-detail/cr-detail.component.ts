@@ -84,11 +84,16 @@ export class CrDetailComponent implements OnInit, OnChanges {
 	async approve(): Promise<void> {
 		// TODO: perform the approve action through the API and reflect the outcome in the view.
 		if (!this.canApprove || this.submitting || !this.detail) { return } 
+		this.submitting = true
+		this.actionError=undefined
 		try {
 			const updated = await this.api.approve(this.session.user, this.detail.id, new Date().toISOString())
-			this.state = {status:'loaded',data:updated}
+			this.state = { status: 'loaded', data: updated }
+			this.submitting = false;
+
 		} catch (error) {
 			this.actionError = `Couldn't approve : ${(error as Error).message}`
+			this.submitting = false;
 		}
 	}
 
@@ -97,11 +102,17 @@ export class CrDetailComponent implements OnInit, OnChanges {
 		if (!this.canReject || this.submitting || !this.detail || this.rejectControl.invalid) {
 			return
 		}
+		this.submitting = true
+		this.actionError=undefined
 		try {
 			const updated = await this.api.reject(this.session.user, this.detail.id, new Date().toISOString(),this.rejectControl.value )
-			this.state = {status:'loaded',data:updated}
+			this.state = { status: 'loaded', data: updated }
+			this.submitting = false;
+
 		} catch (error) {
-			return error
+			this.actionError = `Couldn't reject : ${(error as Error).message}`
+			this.submitting = false;
+
 		}
 		//       reflect the outcome in the view.
 		// throw new Error('reject() not implemented');
