@@ -3,7 +3,7 @@ import { CrListComponent } from './cr-list.component';
 import { SessionService } from '../../session/session.service';
 import { users } from '../../api/fixtures';
 import { ReqUser } from '../../models/cr.models';
-
+import { CrApiService } from '../../api/cr-api.service';
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
 async function render(user: ReqUser): Promise<ComponentFixture<CrListComponent>> {
@@ -30,4 +30,26 @@ describe('CrListComponent', () => {
 		expect(fixture.nativeElement.querySelector('.cr-list__empty')).not.toBeNull();
 		expect(fixture.nativeElement.querySelector('.cr-list__table')).toBeNull();
 	});
+
+	it('narrows the table when a status is ppicked, and shows all rows again on ALL', async () => {
+		const fixture = await render(users.approver);
+		const el: HTMLElement = fixture.nativeElement;
+		const select = el.querySelector('.cr-list__filter') as HTMLSelectElement;
+
+		select.value = 'DRAFT';
+		select.dispatchEvent(new Event('change'));
+		fixture.detectChanges();
+
+
+		const rows = el.querySelectorAll('.cr-list__row');
+		expect(rows.length).toBe(1);
+		expect(rows[0].textContent).toContain('CR-3')
+
+
+		select.value = 'ALL';
+		select.dispatchEvent(new Event('change'));
+		fixture.detectChanges();
+		expect(el.querySelectorAll('.cr-list__row').length).toBe(3);
+	})
+
 });
