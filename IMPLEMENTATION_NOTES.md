@@ -57,15 +57,49 @@ template. -->
 ## 4. Testing strategy
 <!-- What you tested (component/DOM vs pure) and why; what you deliberately skipped given the budget. -->
 
--
+I tested **rendered behavior** with TestBed and DOM queries ( buttons disabled or not, message shown, row order), also pure unit tests for `computeDiff`. Failures are triggered with the mock's failNext switch, not with real delays.
+
+#### What the tests cover
+
+**List**
+- The filter shows the right items, and `ALL` shows everything.
+- If loading fails, an error appears, and Retry loads the list again.
+
+**Diff**
+- A line where only the price changed is marked as changed.
+- An identical line is marked as unchanged.
+
+**Timeline**
+- Events appear in the correct order.
+
+
+**Permissions**
+- An approver can act on a pending CR.
+- Nobody can act on a CR that isn't pending (status gate).
+- A viewer can't act (policy gate).
+
+**Approve**
+- Success: the CR is approved.
+- Failure: an error shows, the CR stays pending, and the button works again.
+- A double click sends only one request.
+
+**Reject**
+- An empty reason is blocked.
+- A reason with only spaces is blocked.
+- A real reason is allowed.
 
 ## 5. Assumptions
-<!-- Where the requirements left room for interpretation, the calls you made and why. -->
 
--
+- **A description change counts as change** A different description on the same SKU is real change to the agreement. (The diff table only shows quantity x price, so a description-only change shows "changed" with the same Before/After. Showing the description is on my improvement list)
+- **Reject uses the approve policy**. The policy convention has no separate reject action, and the approver is the one who decides.
+- **Approve stays visible but disabled for a viewer**, with a message explaining why, instead of disappearing.
+- **"Not found" + Retry:** a user from another org who opens CR-1 gets a "Not found" error with Retry. Retrying can'r succeed, but I kept one error pattern for simplicity. 
 
 ## 6. Where I used AI
--
+- I  know React but I'm new to Angular so, I used it to explain concepts (standalone components, reactive forms, change detection, TestBed) and to understand better the file structures. 
+- I used it to help me write tests(new to me but easy to understand because I know DOM). I typed the code myself.
 
 ## 7. What I'd improve with more time
--
+- Refresh the list after an action, so its status matches the detail ( for example, an output event from the detail that tells the list to reload).
+- Show a "Submitting..." state on during slow calls, and show the description in the table.
+- Make the "Not found" with no Retry.
